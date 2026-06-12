@@ -1,0 +1,23 @@
+[
+  {
+    "id": "unscored_scenario",
+    "prompt": "Explain what the dot product of two vectors represents geometrically.",
+    "category": "unscored"
+  },
+  {
+    "id": "scored_with_answer",
+    "prompt": "What is the area of a circle with radius 5?",
+    "expected_tools": ["area_2d"],
+    "expected_answer": 78.5398,
+    "tolerance": 0.001,
+    "category": "geometry"
+  },
+  {
+    "id": "baseline_explicit",
+    "prompt": "Use the area_2d tool to compute the area of a circle with radius 5.",
+    "expected_tools": ["area_2d"],
+    "expected_answer": 78.5398,
+    "tolerance": 0.001,
+    "category": "baseline"
+  }
+]
