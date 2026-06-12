@@ -1,0 +1,25 @@
+provider:
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY   # name of the env var; never put the key here
+
+servers:
+  - name: just-calculate-mcp
+    binary: ../just-calculate-mcp/target/release/just-calculate-mcp
+    args: []
+    # modes: [full, toggle, act]   # omit to auto-detect from server capabilities
+    # guide_uri: calc://guide      # omit to auto-discover
+    # toggle_tool: toggle          # omit if server uses the convention name
+    # act_tool: act                # omit if server uses the convention name
+    # system_prompt: ""            # optional extra text appended to mode system prompt
+
+models:
+  - anthropic/claude-haiku-4-5
+  - anthropic/claude-sonnet-4-6
+  - openai/gpt-4o-mini
+  - google/gemini-2.0-flash-001
+
+tasks_file: examples/calculator/tests.json
+repetitions: 3
+max_turns: 10
+max_tool_calls: 25
+results_dir: results
