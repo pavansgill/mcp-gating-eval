@@ -1,0 +1,209 @@
+[
+  {
+    "id": "arith_add",
+    "prompt": "What is 15 plus 27?",
+    "expected_tools": ["simple_arithmetic"],
+    "expected_answer": 42,
+    "tolerance": 0.001,
+    "category": "arithmetic"
+  },
+  {
+    "id": "arith_round",
+    "prompt": "Round 3.7 to the nearest whole number.",
+    "expected_tools": ["rounding"],
+    "expected_answer": 4,
+    "tolerance": 0.001,
+    "category": "arithmetic"
+  },
+  {
+    "id": "arith_modulo",
+    "prompt": "What is the remainder when 17 is divided by 5?",
+    "expected_tools": ["modular_arithmetic"],
+    "expected_answer": 2,
+    "tolerance": 0.001,
+    "category": "number_theory"
+  },
+  {
+    "id": "power_sqrt",
+    "prompt": "What is the square root of 144?",
+    "expected_tools": ["power_root"],
+    "expected_answer": 12.0,
+    "tolerance": 0.001,
+    "category": "powers"
+  },
+  {
+    "id": "power_exp",
+    "prompt": "What is 2 to the power of 10?",
+    "expected_tools": ["power_root"],
+    "expected_answer": 1024,
+    "tolerance": 0.001,
+    "category": "powers"
+  },
+  {
+    "id": "trig_sin",
+    "prompt": "What is the sine of 30 degrees?",
+    "expected_tools": ["trigonometry"],
+    "expected_answer": 0.5,
+    "tolerance": 0.001,
+    "category": "trig"
+  },
+  {
+    "id": "trig_cos",
+    "prompt": "What is the cosine of 60 degrees?",
+    "expected_tools": ["trigonometry"],
+    "expected_answer": 0.5,
+    "tolerance": 0.001,
+    "category": "trig"
+  },
+  {
+    "id": "stat_mean",
+    "prompt": "What is the mean of the numbers 2, 4, 6, 8, and 10?",
+    "expected_tools": ["descriptive_stats"],
+    "expected_answer": 6,
+    "tolerance": 0.001,
+    "category": "statistics"
+  },
+  {
+    "id": "stat_median",
+    "prompt": "Find the median of the dataset: 3, 1, 4, 1, 5.",
+    "expected_tools": ["descriptive_stats"],
+    "expected_answer": 3,
+    "tolerance": 0.001,
+    "category": "statistics"
+  },
+  {
+    "id": "combo_choose",
+    "prompt": "In how many ways can you choose 3 items from a group of 10?",
+    "expected_tools": ["combinatorics"],
+    "expected_answer": 120,
+    "tolerance": 0.001,
+    "category": "combinatorics"
+  },
+  {
+    "id": "num_theory_gcd",
+    "prompt": "What is the greatest common divisor of 48 and 18?",
+    "expected_tools": ["number_theory"],
+    "expected_answer": 6,
+    "tolerance": 0.001,
+    "category": "number_theory"
+  },
+  {
+    "id": "num_theory_lcm",
+    "prompt": "What is the least common multiple of 12 and 15?",
+    "expected_tools": ["number_theory"],
+    "expected_answer": 60,
+    "tolerance": 0.001,
+    "category": "number_theory"
+  },
+  {
+    "id": "finance_pv",
+    "prompt": "What is the present value of $1000 received in 10 years, assuming a 5% annual discount rate?",
+    "expected_tools": ["present_future_value"],
+    "expected_answer": 613.9133,
+    "tolerance": 0.01,
+    "category": "finance"
+  },
+  {
+    "id": "geo_circle_area",
+    "prompt": "A sprinkler waters a circular patch of lawn with a radius of 5 metres. How many square metres does it cover?",
+    "expected_tools": ["area_2d"],
+    "expected_answer": 78.5398,
+    "tolerance": 0.001,
+    "category": "geometry"
+  },
+  {
+    "id": "geo_sphere_volume",
+    "prompt": "A ball has a radius of 3 cm. What is its volume in cubic centimetres?",
+    "expected_tools": ["volume_3d"],
+    "expected_answer": 113.0973,
+    "tolerance": 0.001,
+    "category": "geometry"
+  },
+  {
+    "id": "prog_base_convert",
+    "prompt": "A register holds the decimal value 28. What is that value in hexadecimal?",
+    "expected_tools": ["base_convert"],
+    "expected_answer": "0x1c",
+    "category": "programmer"
+  },
+  {
+    "id": "unit_convert_speed",
+    "prompt": "A car travels at 100 kilometres per hour. What is its speed in metres per second?",
+    "expected_tools": ["unit_convert"],
+    "expected_answer": 27.7778,
+    "tolerance": 0.001,
+    "category": "unit_convert"
+  },
+  {
+    "id": "linalg_dot",
+    "prompt": "What is the dot product of the vectors [1, 2, 3] and [4, 5, 6]?",
+    "expected_tools": ["vector_ops"],
+    "expected_answer": 32,
+    "tolerance": 0.001,
+    "category": "linear_algebra"
+  },
+  {
+    "id": "prob_binomial",
+    "prompt": "A fair coin is tossed 5 times. What is the probability of getting exactly 2 heads? Give a decimal.",
+    "expected_tools": ["distribution"],
+    "expected_answer": 0.3125,
+    "tolerance": 0.001,
+    "category": "probability"
+  },
+  {
+    "id": "multi_area_then_hex",
+    "prompt": "A circle has radius 3. Compute its area, round to the nearest whole number, then express that whole number in hexadecimal.",
+    "expected_tools": ["area_2d", "base_convert"],
+    "expected_answer": "0x1c",
+    "category": "geometry",
+    "multi_step": true
+  },
+  {
+    "id": "multi_mean_then_choose",
+    "prompt": "The dataset is [2, 4, 6, 8]. Find the mean, then compute how many ways you can choose 2 items from that many items.",
+    "expected_tools": ["descriptive_stats", "combinatorics"],
+    "expected_answer": 10,
+    "tolerance": 0.001,
+    "category": "statistics",
+    "multi_step": true
+  },
+  {
+    "id": "multi_stat_correlation",
+    "prompt": "What is the Pearson correlation coefficient between x = [1, 2, 3, 4, 5] and y = [2, 4, 6, 8, 10]?",
+    "expected_tools": ["correlation"],
+    "expected_answer": 1.0,
+    "tolerance": 0.001,
+    "category": "statistics"
+  },
+  {
+    "id": "distractor_distance",
+    "prompt": "How far apart are the points (0, 0) and (3, 4)?",
+    "expected_tools": ["distance_2d"],
+    "expected_answer": 5.0,
+    "tolerance": 0.001,
+    "category": "geometry"
+  },
+  {
+    "id": "distractor_modulo_vs_arith",
+    "prompt": "What is 100 divided by 7, and what is the remainder?",
+    "expected_tools": ["modular_arithmetic"],
+    "expected_answer": 2,
+    "tolerance": 0.001,
+    "category": "number_theory"
+  },
+  {
+    "id": "baseline_area_explicit",
+    "prompt": "Use the area_2d tool to find the area of a circle with radius 5.",
+    "expected_tools": ["area_2d"],
+    "expected_answer": 78.5398,
+    "tolerance": 0.001,
+    "category": "baseline"
+  },
+  {
+    "id": "baseline_base_convert_explicit",
+    "prompt": "Use the base_convert tool to convert the decimal number 28 to hexadecimal.",
+    "expected_tools": ["base_convert"],
+    "expected_answer": "0x1c",
+    "category": "baseline"
+  }
+]

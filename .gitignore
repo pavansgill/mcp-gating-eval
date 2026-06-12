@@ -1,0 +1,14 @@
+/target
+.claude
+.mcp.json
+CLAUDE.md
+temp
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+results/*.jsonl
+results/*.md
+results/*.csv
+results/transcripts/
+!results/.gitkeep
