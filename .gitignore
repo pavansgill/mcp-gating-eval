@@ -12,3 +12,4 @@ results/*.md
 results/*.csv
 results/transcripts/
 !results/.gitkeep
+config.yaml
