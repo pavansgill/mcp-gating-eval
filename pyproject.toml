@@ -24,6 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "tiktoken>=0.7"]
+analysis = ["matplotlib>=3.8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
