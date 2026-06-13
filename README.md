@@ -24,8 +24,8 @@ mcp-gating-eval runs the same task suite under multiple exposure modes and gives
 | Mode | LLM sees | Requires |
 |---|---|---|
 | `full` | All tool schemas | Any MCP server |
-| `toggle` | One meta-tool that reveals/hides categories or individual tools | Server supports the [gating convention](GATING.md) |
-| `act` | One meta-tool that proxies any tool call without revealing schemas | Server supports the [gating convention](GATING.md) |
+| `toggle` | One meta-tool that reveals/hides categories or individual tools | Server supports the [gating convention](docs/GATING.md) |
+| `act` | One meta-tool that proxies any tool call without revealing schemas | Server supports the [gating convention](docs/GATING.md) |
 
 Modes are **auto-detected** from the server's `tools/list` response — no config required.
 
@@ -35,7 +35,7 @@ Modes are **auto-detected** from the server's `tools/list` response — no confi
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/example/mcp-gating-eval
+git clone https://github.com/pavansgill/mcp-gating-eval
 cd mcp-gating-eval
 python -m venv .venv && source .venv/bin/activate
 pip install -e .
@@ -196,7 +196,23 @@ results_dir: results
 
 ## Making your MCP server evaluable in toggle/act modes
 
-See [GATING.md](GATING.md) for the convention. TL;DR: expose a tool named `toggle` that accepts `{"target": "all"|name, "on": bool}` and a tool named `act` that accepts `{"tool": name, "args": {...}}`. The harness detects them automatically.
+See [GATING.md](docs/GATING.md) for the convention. TL;DR: expose a tool named `toggle` that accepts `{"target": "all"|name, "on": bool}` and a tool named `act` that accepts `{"tool": name, "args": {...}}`. The harness detects them automatically.
+
+---
+
+## Reproducing the published results
+
+The raw run logs from the sweep behind the write-up live in
+[docs/audit/](docs/audit/), and the analysis is fully scripted — no number is
+hand-entered. To recompute everything yourself:
+
+```bash
+python scripts/analyze.py --results docs/audit/sweep-final-5346runs.jsonl
+python scripts/charts.py        # regenerates the data charts
+python scripts/diagrams.py      # regenerates the concept diagrams
+```
+
+See [docs/audit/README.md](docs/audit/README.md) for what each log contains.
 
 ---
 
