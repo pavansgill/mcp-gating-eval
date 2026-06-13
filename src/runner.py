@@ -24,7 +24,6 @@ import json
 import os
 import sys
 import time
-import uuid
 from pathlib import Path
 
 import yaml
@@ -110,7 +109,7 @@ def _probe_server_modes(
             if m not in available:
                 raise ValueError(
                     f"Mode '{m}' is not supported by server '{server_cfg['name']}' "
-                    f"(available: {available}). See GATING.md."
+                    f"(available: {available}). See docs/GATING.md."
                 )
         modes = requested_modes
     else:
@@ -119,20 +118,27 @@ def _probe_server_modes(
     return modes, caps
 
 
+def _make_run_id(model: str, server_name: str, mode_name: str, task_id: str, rep: int) -> str:
+    """Deterministic run id so --resume can skip already-completed runs."""
+    return f"{model.replace('/', '_')}_{server_name}_{mode_name}_{task_id}_r{rep}"
+
+
 def _run_single(
     *,
     model: str,
     server_cfg: dict,
     mode_name: str,
     task: Task,
+    rep: int,
     max_turns: int,
     max_tool_calls: int,
+    max_completion_tokens: int,
     debug: bool,
     results_dir: Path,
     api_key: str,
     base_url: str,
 ) -> dict:
-    run_id = str(uuid.uuid4())[:8] + f"_{model.replace('/', '_')}_{mode_name}_{task.id}"
+    run_id = _make_run_id(model, server_cfg["name"], mode_name, task.id, rep)
     start = time.monotonic()
 
     binary = server_cfg["binary"]
@@ -173,6 +179,7 @@ def _run_single(
                     tools=openai_tools or None,
                     api_key=api_key,
                     base_url=base_url,
+                    max_tokens=max_completion_tokens,
                 )
 
                 usage = resp.get("usage") or {}
@@ -262,7 +269,7 @@ def _run_single(
         "mode": mode_name,
         "server": server_cfg["name"],
         "task_id": task.id,
-        "rep": None,
+        "rep": rep,
         "outcome": outcome,
         "tools_called": tools_called,
         "correct_tool": correct_tool_val,
@@ -320,6 +327,7 @@ def main() -> None:
     repetitions: int = args.reps or cfg.get("repetitions", 1)
     max_turns: int = cfg.get("max_turns", 10)
     max_tool_calls: int = cfg.get("max_tool_calls", 25)
+    max_completion_tokens: int = cfg.get("max_completion_tokens", 8192)
     results_dir = Path(cfg.get("results_dir", "results"))
     results_dir.mkdir(exist_ok=True)
 
@@ -387,23 +395,25 @@ def main() -> None:
                 f"{task.id} | rep={rep}"
             )
 
+            run_id = _make_run_id(model, server_cfg["name"], mode_name, task.id, rep)
+            if args.resume and run_id in existing_ids:
+                _log("  [dim]skipped (already in results)[/dim]")
+                continue
+
             record = _run_single(
                 model=model,
                 server_cfg=server_cfg,
                 mode_name=mode_name,
                 task=task,
+                rep=rep,
                 max_turns=max_turns,
                 max_tool_calls=max_tool_calls,
+                max_completion_tokens=max_completion_tokens,
                 debug=args.debug,
                 results_dir=results_dir,
                 api_key=api_key,
                 base_url=base_url,
             )
-            record["rep"] = rep
-
-            if args.resume and record["run_id"] in existing_ids:
-                _log("  [dim]skipped (already in results)[/dim]")
-                continue
 
             _write_result(fh, record)
             completed += 1

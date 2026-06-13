@@ -4,12 +4,10 @@
 CLAUDE.md
 temp
 __pycache__/
+.pytest_cache
 *.py[cod]
 .venv/
 dist/
-results/*.jsonl
-results/*.md
-results/*.csv
-results/transcripts/
+# results — runtime output, keep the dir but not its contents
+results/*
 !results/.gitkeep
-config.yaml
