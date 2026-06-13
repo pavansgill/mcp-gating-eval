@@ -1,13 +1,12 @@
 """Answer extraction and scoring."""
+
 from __future__ import annotations
 
 import re
 
 
 # Matches floats including optional sign, commas, scientific notation
-_FLOAT_RE = re.compile(
-    r"[-+]?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
-)
+_FLOAT_RE = re.compile(r"[-+]?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
 # Final-answer sentinel the mode system prompts instruct models to emit.
 _ANSWER_RE = re.compile(r"ANSWER\s*[:=]\s*(.+)", re.IGNORECASE)

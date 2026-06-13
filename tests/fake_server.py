@@ -3,6 +3,7 @@
 Implements only the tools `echo` and `add`. No toggle, no act, no resources.
 Run as: python tests/fake_server.py
 """
+
 import json
 import sys
 
@@ -13,9 +14,7 @@ TOOLS = [
         "description": "Echo the input message back.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "message": {"type": "string", "description": "The message to echo"}
-            },
+            "properties": {"message": {"type": "string", "description": "The message to echo"}},
             "required": ["message"],
         },
     },
@@ -61,11 +60,14 @@ def main():
         params = req.get("params", {})
 
         if method == "initialize":
-            _respond(req_id, {
-                "protocolVersion": "2024-11-05",
-                "capabilities": {"tools": {}},
-                "serverInfo": {"name": "fake-server", "version": "0.1.0"},
-            })
+            _respond(
+                req_id,
+                {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "fake-server", "version": "0.1.0"},
+                },
+            )
 
         elif method == "notifications/initialized":
             pass  # notification — no response

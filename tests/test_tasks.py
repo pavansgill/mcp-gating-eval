@@ -1,13 +1,15 @@
 """Unit tests for src/tasks.py — no binary or API key required."""
+
 import json
 import textwrap
 
 import pytest
 
-from src.tasks import Task, load_tasks
+from src.tasks import load_tasks
 
 
 # ── helpers ────────────────────────────────────────────────────────────────────
+
 
 def _write_tmp(tmp_path, name, content):
     p = tmp_path / name
@@ -16,6 +18,7 @@ def _write_tmp(tmp_path, name, content):
 
 
 # ── JSON array ─────────────────────────────────────────────────────────────────
+
 
 def test_json_minimal(tmp_path):
     f = _write_tmp(tmp_path, "t.json", json.dumps([{"id": "t1", "prompt": "hello"}]))
@@ -90,6 +93,7 @@ def test_json_not_array_raises(tmp_path):
 
 # ── JSONL ──────────────────────────────────────────────────────────────────────
 
+
 def test_jsonl_loads(tmp_path):
     lines = [
         json.dumps({"id": "a", "prompt": "first"}),
@@ -101,6 +105,7 @@ def test_jsonl_loads(tmp_path):
 
 
 # ── Markdown ───────────────────────────────────────────────────────────────────
+
 
 def test_markdown_explicit_prompt_field(tmp_path):
     md = textwrap.dedent("""\
@@ -145,6 +150,7 @@ def test_markdown_multi_step(tmp_path):
 
 # ── YAML backward compat ───────────────────────────────────────────────────────
 
+
 def test_yaml_loads(tmp_path):
     yml = textwrap.dedent("""\
         - id: y1
@@ -159,6 +165,7 @@ def test_yaml_loads(tmp_path):
 
 
 # ── Not found ──────────────────────────────────────────────────────────────────
+
 
 def test_missing_file_raises(tmp_path):
     with pytest.raises(FileNotFoundError):

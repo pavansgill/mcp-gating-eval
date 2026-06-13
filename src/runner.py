@@ -17,6 +17,7 @@ Key options:
   --resume                   skip run_ids already in results.jsonl
   --yes                      skip cost confirmation
 """
+
 from __future__ import annotations
 
 import argparse
@@ -44,6 +45,7 @@ from src.tasks import Task, load_tasks
 
 try:
     from rich.console import Console
+
     console = Console()
 except ImportError:
     console = None  # type: ignore[assignment]
@@ -210,7 +212,9 @@ def _run_single(
                     arguments = tc["arguments"]
 
                     if "_parse_error" in arguments:
-                        result_text = f"ERROR: malformed tool arguments: {arguments['_parse_error']}"
+                        result_text = (
+                            f"ERROR: malformed tool arguments: {arguments['_parse_error']}"
+                        )
                         effective_name = name
                     else:
                         effective_name, result_text = strategy.execute(
@@ -220,11 +224,13 @@ def _run_single(
                     tools_called.append(effective_name)
                     n_tool_calls += 1
 
-                    tool_results.append({
-                        "role": "tool",
-                        "tool_call_id": tc["id"],
-                        "content": result_text,
-                    })
+                    tool_results.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc["id"],
+                            "content": result_text,
+                        }
+                    )
 
                     llm_tools = strategy.post_call_tools(client, llm_tools, caps)
                     openai_tools = tools_to_openai(llm_tools)

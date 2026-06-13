@@ -1,11 +1,11 @@
 """Generic stdio JSON-RPC 2.0 MCP client."""
+
 from __future__ import annotations
 
 import json
 import os
 import subprocess
 import threading
-import time
 from typing import Any
 
 
@@ -70,12 +70,14 @@ class MCPClient:
         event = threading.Event()
         self._pending[req_id] = {"result": None, "event": event}
 
-        self._send({
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "method": method,
-            "params": params or {},
-        })
+        self._send(
+            {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": method,
+                "params": params or {},
+            }
+        )
 
         if not event.wait(timeout=self.REQUEST_TIMEOUT):
             del self._pending[req_id]
@@ -108,11 +110,14 @@ class MCPClient:
         self._reader_thread.start()
 
     def initialize(self) -> dict:
-        result = self._request("initialize", {
-            "protocolVersion": "2024-11-05",
-            "capabilities": {},
-            "clientInfo": {"name": "mcp-gating-eval", "version": "0.1.0"},
-        })
+        result = self._request(
+            "initialize",
+            {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {},
+                "clientInfo": {"name": "mcp-gating-eval", "version": "0.1.0"},
+            },
+        )
         self._notify("notifications/initialized")
         return result
 

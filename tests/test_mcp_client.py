@@ -3,6 +3,7 @@
 Requires the jcm binary. Set JCM_BINARY env var or build it at the default path.
 These tests are skipped automatically when the binary is not found.
 """
+
 import os
 import sys
 from pathlib import Path

@@ -2,6 +2,7 @@
 
 No just-calculate-mcp binary or API key required.
 """
+
 import sys
 from pathlib import Path
 

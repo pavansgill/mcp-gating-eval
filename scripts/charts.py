@@ -8,6 +8,7 @@ Usage:
   python scripts/analyze.py            # writes results/analysis.json first
   python scripts/charts.py             # writes results/charts/*.png
 """
+
 from __future__ import annotations
 
 import argparse
@@ -15,6 +16,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -35,9 +37,15 @@ def _bar_labels(ax, bars, fmt="{:.0f}"):
         h = b.get_height()
         if h != h:  # NaN
             continue
-        ax.annotate(fmt.format(h), (b.get_x() + b.get_width() / 2, h),
-                    ha="center", va="bottom", fontsize=8,
-                    xytext=(0, 1), textcoords="offset points")
+        ax.annotate(
+            fmt.format(h),
+            (b.get_x() + b.get_width() / 2, h),
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            xytext=(0, 1),
+            textcoords="offset points",
+        )
 
 
 def _save(fig, out_dir: Path, name: str):
@@ -52,15 +60,24 @@ def chart_token_cost(a, out_dir):
     """1. Mean total tokens by mode — non-Anthropic vs Anthropic (hatched)."""
     fig, ax = plt.subplots(figsize=(7, 4.5))
     n_non, n_anth = _group_counts(a)
-    groups = [(f"Non-Anthropic ({n_non})", a["non_anthropic_by_mode"], ""),
-              (f"Anthropic ({n_anth})", a["anthropic_by_mode"], "//")]
+    groups = [
+        (f"Non-Anthropic ({n_non})", a["non_anthropic_by_mode"], ""),
+        (f"Anthropic ({n_anth})", a["anthropic_by_mode"], "//"),
+    ]
     width = 0.38
     xs = range(len(MODES))
     for gi, (label, bm, hatch) in enumerate(groups):
         vals = [bm[m]["mean_total_tokens"] for m in MODES]
-        bars = ax.bar([x + (gi - 0.5) * width for x in xs], vals, width,
-                      label=label, hatch=hatch,
-                      color=[MODE_COLOR[m] for m in MODES], edgecolor="black", linewidth=0.6)
+        bars = ax.bar(
+            [x + (gi - 0.5) * width for x in xs],
+            vals,
+            width,
+            label=label,
+            hatch=hatch,
+            color=[MODE_COLOR[m] for m in MODES],
+            edgecolor="black",
+            linewidth=0.6,
+        )
         _bar_labels(ax, bars)
     ax.set_xticks(list(xs))
     ax.set_xticklabels(MODES)
@@ -78,9 +95,15 @@ def chart_dollar_cost(a, out_dir):
     saves = [bm[m]["cost_save_pct_vs_full"] for m in MODES]
     bars = ax.bar(MODES, vals, color=[MODE_COLOR[m] for m in MODES], edgecolor="black")
     for b, s in zip(bars, saves):
-        ax.annotate(f"${b.get_height():.4f}\n(-{s:.0f}%)" if s > 0 else f"${b.get_height():.4f}",
-                    (b.get_x() + b.get_width() / 2, b.get_height()),
-                    ha="center", va="bottom", fontsize=8, xytext=(0, 1), textcoords="offset points")
+        ax.annotate(
+            f"${b.get_height():.4f}\n(-{s:.0f}%)" if s > 0 else f"${b.get_height():.4f}",
+            (b.get_x() + b.get_width() / 2, b.get_height()),
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            xytext=(0, 1),
+            textcoords="offset points",
+        )
     ax.set_ylabel("Mean $ / run")
     ax.set_title("Dollar cost per task-run by mode (non-Anthropic)")
     _save(fig, out_dir, "02_dollar_cost_by_mode.png")
@@ -90,20 +113,32 @@ def chart_answer_accuracy(a, out_dir):
     """3. Answer accuracy by mode — non-Anthropic vs Anthropic."""
     fig, ax = plt.subplots(figsize=(7, 4.5))
     n_non, n_anth = _group_counts(a)
-    groups = [(f"Non-Anthropic ({n_non})", a["non_anthropic_by_mode"], ""),
-              (f"Anthropic ({n_anth})", a["anthropic_by_mode"], "//")]
+    groups = [
+        (f"Non-Anthropic ({n_non})", a["non_anthropic_by_mode"], ""),
+        (f"Anthropic ({n_anth})", a["anthropic_by_mode"], "//"),
+    ]
     width = 0.38
     xs = range(len(MODES))
     for gi, (label, bm, hatch) in enumerate(groups):
         vals = [bm[m]["answer_pct"] for m in MODES]
-        bars = ax.bar([x + (gi - 0.5) * width for x in xs], vals, width, label=label,
-                      hatch=hatch, color=[MODE_COLOR[m] for m in MODES],
-                      edgecolor="black", linewidth=0.6)
+        bars = ax.bar(
+            [x + (gi - 0.5) * width for x in xs],
+            vals,
+            width,
+            label=label,
+            hatch=hatch,
+            color=[MODE_COLOR[m] for m in MODES],
+            edgecolor="black",
+            linewidth=0.6,
+        )
         _bar_labels(ax, bars, "{:.1f}")
-    ax.set_xticks(list(xs)); ax.set_xticklabels(MODES)
+    ax.set_xticks(list(xs))
+    ax.set_xticklabels(MODES)
     ax.set_ylim(60, 102)
     ax.set_ylabel("Correct answer %")
-    ax.set_title("Answer accuracy by mode\ntoggle preserves it; act degrades it (hatched = Anthropic)")
+    ax.set_title(
+        "Answer accuracy by mode\ntoggle preserves it; act degrades it (hatched = Anthropic)"
+    )
     ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0)
     _save(fig, out_dir, "03_answer_accuracy_by_mode.png")
 
@@ -137,7 +172,7 @@ def chart_toggle_all(a, out_dir):
     vals = [pm[m]["toggled_all_pct"] for m in models]
     colors = ["#CC79A7" if m.startswith("anthropic/") else "#56B4E9" for m in models]
     fig, ax = plt.subplots(figsize=(8, 5))
-    bars = ax.barh([m.split("/")[-1] for m in models], vals, color=colors, edgecolor="black")
+    ax.barh([m.split("/")[-1] for m in models], vals, color=colors, edgecolor="black")
     _overall = a["toggle_all"]["overall_toggled_all_pct"]
     ax.axvline(_overall, color="black", linestyle="--", linewidth=1)
     # Anchor the label to a mid-list row (Sonnet 4.6 if present) so it sits in the
@@ -146,8 +181,7 @@ def chart_toggle_all(a, out_dir):
         _y = models.index("anthropic/claude-sonnet-4.6")
     except ValueError:
         _y = len(models) // 2
-    ax.text(_overall + 0.3, _y, f"overall {_overall:.1f}%", fontsize=8,
-            va="center", ha="left")
+    ax.text(_overall + 0.3, _y, f"overall {_overall:.1f}%", fontsize=8, va="center", ha="left")
     ax.set_xlabel("% of toggle runs that revealed ALL tools")
     ax.set_title("Toggle-all abuse is rare\n(pink = Anthropic)")
     ax.invert_yaxis()
@@ -163,11 +197,22 @@ def chart_per_model_accuracy(a, out_dir):
     xs = range(len(models))
     for mi, mode in enumerate(MODES):
         vals = [pm[m]["modes"][mode]["answer_pct"] for m in models]
-        ax.bar([x + (mi - 1) * width for x in xs], vals, width,
-               label=mode, color=MODE_COLOR[mode], edgecolor="black", linewidth=0.4)
+        ax.bar(
+            [x + (mi - 1) * width for x in xs],
+            vals,
+            width,
+            label=mode,
+            color=MODE_COLOR[mode],
+            edgecolor="black",
+            linewidth=0.4,
+        )
     ax.set_xticks(list(xs))
-    ax.set_xticklabels([("* " if pm[m]["is_anthropic"] else "") + m.split("/")[-1]
-                        for m in models], rotation=45, ha="right", fontsize=8)
+    ax.set_xticklabels(
+        [("* " if pm[m]["is_anthropic"] else "") + m.split("/")[-1] for m in models],
+        rotation=45,
+        ha="right",
+        fontsize=8,
+    )
     ax.set_ylim(50, 102)
     ax.set_ylabel("Correct answer %")
     ax.set_title("Per-model answer accuracy by mode  (* = Anthropic)")
@@ -183,12 +228,26 @@ def chart_multistep(a, out_dir):
     xs = range(len(MODES))
     single = [sm[m]["single_answer_pct"] for m in MODES]
     multi = [sm[m]["multi_answer_pct"] for m in MODES]
-    b1 = ax.bar([x - width / 2 for x in xs], single, width, label="single-step",
-                color="#999999", edgecolor="black")
-    b2 = ax.bar([x + width / 2 for x in xs], multi, width, label="multi-step",
-                color="#E69F00", edgecolor="black")
-    _bar_labels(ax, b1, "{:.0f}"); _bar_labels(ax, b2, "{:.0f}")
-    ax.set_xticks(list(xs)); ax.set_xticklabels(MODES)
+    b1 = ax.bar(
+        [x - width / 2 for x in xs],
+        single,
+        width,
+        label="single-step",
+        color="#999999",
+        edgecolor="black",
+    )
+    b2 = ax.bar(
+        [x + width / 2 for x in xs],
+        multi,
+        width,
+        label="multi-step",
+        color="#E69F00",
+        edgecolor="black",
+    )
+    _bar_labels(ax, b1, "{:.0f}")
+    _bar_labels(ax, b2, "{:.0f}")
+    ax.set_xticks(list(xs))
+    ax.set_xticklabels(MODES)
     ax.set_ylim(50, 102)
     ax.set_ylabel("Correct answer %")
     ax.set_title("Act degrades most on multi-step tasks")

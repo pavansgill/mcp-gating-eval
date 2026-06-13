@@ -1,4 +1,5 @@
 """Tests for answer extraction and scoring (metrics.py)."""
+
 from __future__ import annotations
 
 import sys
@@ -10,6 +11,7 @@ from src.metrics import extract_answer, score_answer, score_tools
 
 
 # ── extract_answer: ANSWER sentinel ───────────────────────────────────────────
+
 
 def test_sentinel_plain_number():
     assert extract_answer("The mean is six.\nANSWER: 6") == 6.0
@@ -44,6 +46,7 @@ def test_sentinel_with_commas():
 
 # ── extract_answer: fallback without sentinel ─────────────────────────────────
 
+
 def test_fallback_last_float():
     assert extract_answer("15 plus 27 equals 42.") == 42.0
 
@@ -62,6 +65,7 @@ def test_empty_text_returns_none():
 
 
 # ── score_answer ──────────────────────────────────────────────────────────────
+
 
 def test_numeric_within_tolerance():
     assert score_answer(78.5398, 78.5398, 0.001)
@@ -105,13 +109,16 @@ def test_none_never_correct():
 
 # ── score_tools ───────────────────────────────────────────────────────────────
 
+
 def test_single_step_any_match():
     assert score_tools(["toggle", "area_2d"], ["area_2d"])
     assert not score_tools(["volume_3d"], ["area_2d"])
 
 
 def test_multi_step_requires_all():
-    assert score_tools(["area_2d", "rounding", "base_convert"], ["area_2d", "base_convert"], multi_step=True)
+    assert score_tools(
+        ["area_2d", "rounding", "base_convert"], ["area_2d", "base_convert"], multi_step=True
+    )
     assert not score_tools(["area_2d"], ["area_2d", "base_convert"], multi_step=True)
 
 

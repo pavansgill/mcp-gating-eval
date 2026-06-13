@@ -1,4 +1,5 @@
 """OpenAI-format chat-completions wrapper (OpenRouter, OpenAI, Ollama, etc.)."""
+
 from __future__ import annotations
 
 import json
@@ -51,7 +52,7 @@ def chat(
     """
     if not api_key:
         raise RuntimeError(
-            f"API key is not set. Pass api_key= or set the appropriate environment variable."
+            "API key is not set. Pass api_key= or set the appropriate environment variable."
         )
 
     url = base_url.rstrip("/") + "/chat/completions"
@@ -83,17 +84,15 @@ def chat(
         except httpx.TransportError as e:
             # Covers timeouts, SSL resets, and dropped connections alike.
             if attempt < MAX_RETRIES - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
-            raise RuntimeError(
-                f"Request to {url} failed after {MAX_RETRIES} attempts: {e}"
-            ) from e
+            raise RuntimeError(f"Request to {url} failed after {MAX_RETRIES} attempts: {e}") from e
 
         if resp.status_code in (429, 500, 502, 503, 504):
             deny = resp.headers.get("x-deny-reason", "")
             body_preview = resp.text[:300]
             if attempt < MAX_RETRIES - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
             raise RuntimeError(
                 f"HTTP {resp.status_code} from {url} after {MAX_RETRIES} attempts. "
@@ -101,9 +100,7 @@ def chat(
             )
 
         if resp.status_code != 200:
-            raise RuntimeError(
-                f"HTTP {resp.status_code} from {url}: {resp.text[:500]}"
-            )
+            raise RuntimeError(f"HTTP {resp.status_code} from {url}: {resp.text[:500]}")
 
         # Truncated bodies and 200s without choices happen on flaky providers;
         # both are retryable.
@@ -111,7 +108,7 @@ def chat(
             data = resp.json()
         except json.JSONDecodeError as e:
             if attempt < MAX_RETRIES - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
             raise RuntimeError(
                 f"Malformed JSON response from {url} after {MAX_RETRIES} attempts"
@@ -119,7 +116,7 @@ def chat(
 
         if not data.get("choices"):
             if attempt < MAX_RETRIES - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
             raise RuntimeError(
                 f"Response from {url} missing 'choices' after {MAX_RETRIES} attempts: "
@@ -146,9 +143,11 @@ def parse_tool_calls(message: dict) -> list[dict]:
             args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
         except json.JSONDecodeError as e:
             args = {"_parse_error": str(e), "_raw": raw_args}
-        results.append({
-            "id": tc.get("id", ""),
-            "name": name,
-            "arguments": args,
-        })
+        results.append(
+            {
+                "id": tc.get("id", ""),
+                "name": name,
+                "arguments": args,
+            }
+        )
     return results

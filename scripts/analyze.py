@@ -10,6 +10,7 @@ Usage:
 The framing is unbiased by construction: headline cuts are the non-Anthropic models;
 Anthropic is reported as a separate, clearly-labeled group. No model is crowned a winner.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,11 @@ from pathlib import Path
 MODES = ["full", "toggle", "act"]
 # Multi-step task ids (must call several tools in sequence).
 MULTI_STEP = {
-    "multi_area_then_hex", "multi_mean_then_choose", "multi_convert_then_sqrt",
-    "multi_mean_then_cube", "multi_gcd_choose_hex",
+    "multi_area_then_hex",
+    "multi_mean_then_choose",
+    "multi_convert_then_sqrt",
+    "multi_mean_then_cube",
+    "multi_gcd_choose_hex",
 }
 # Known-broken: Llama-4-Maverick never calls the toggle tool (0 toggle calls), so its
 # toggle-mode rows measure a harness/model incompatibility, not the gating strategy.
@@ -63,10 +67,10 @@ def summarize(rows: list[dict], pricing: dict) -> dict:
         "n": n,
         "answer_pct": _pct_true([r["correct_answer"] for r in rows]),
         "tool_pct": _pct_true([r["correct_tool"] for r in rows]),
-        "tool_pct_attempted": _pct_true(
-            [r["correct_tool"] for r in rows if r["n_tool_calls"] > 0]
-        ),
-        "zero_tool_pct": 100 * sum(1 for r in rows if r["n_tool_calls"] == 0) / n if n else float("nan"),
+        "tool_pct_attempted": _pct_true([r["correct_tool"] for r in rows if r["n_tool_calls"] > 0]),
+        "zero_tool_pct": 100 * sum(1 for r in rows if r["n_tool_calls"] == 0) / n
+        if n
+        else float("nan"),
         "mean_prompt_tokens": _mean([r["prompt_tokens"] for r in rows]),
         "mean_completion_tokens": _mean([r["completion_tokens"] for r in rows]),
         "mean_total_tokens": _mean([r["total_tokens"] for r in rows]),
@@ -83,11 +87,13 @@ def by_mode(rows: list[dict], pricing: dict) -> dict:
         s = summarize([r for r in rows if r["mode"] == mode], pricing)
         s["token_save_pct_vs_full"] = (
             100 * (1 - s["mean_total_tokens"] / full["mean_total_tokens"])
-            if full["mean_total_tokens"] else float("nan")
+            if full["mean_total_tokens"]
+            else float("nan")
         )
         s["cost_save_pct_vs_full"] = (
             100 * (1 - s["mean_cost_usd"] / full["mean_cost_usd"])
-            if full["mean_cost_usd"] else float("nan")
+            if full["mean_cost_usd"]
+            else float("nan")
         )
         out[mode] = s
     return out
@@ -95,10 +101,7 @@ def by_mode(rows: list[dict], pricing: dict) -> dict:
 
 def build_analysis(rows: list[dict], pricing: dict, exclude_broken: bool) -> dict:
     if exclude_broken:
-        rows = [
-            r for r in rows
-            if not (r["mode"] == "toggle" and r["model"] in BROKEN_TOGGLE)
-        ]
+        rows = [r for r in rows if not (r["mode"] == "toggle" and r["model"] in BROKEN_TOGGLE)]
 
     anth = [r for r in rows if is_anthropic(r["model"])]
     non_anth = [r for r in rows if not is_anthropic(r["model"])]
@@ -111,20 +114,25 @@ def build_analysis(rows: list[dict], pricing: dict, exclude_broken: bool) -> dic
         per_model[m] = {
             "is_anthropic": is_anthropic(m),
             "modes": {
-                mode: summarize([r for r in mr if r["mode"] == mode], pricing)
-                for mode in MODES
+                mode: summarize([r for r in mr if r["mode"] == mode], pricing) for mode in MODES
             },
         }
 
     # Toggle-all behavior (toggle mode only)
     toggle_rows = [r for r in rows if r["mode"] == "toggle"]
     toggle_all = {
-        "overall_toggled_all_pct": 100 * sum(r["toggled_all"] for r in toggle_rows) / len(toggle_rows),
+        "overall_toggled_all_pct": 100
+        * sum(r["toggled_all"] for r in toggle_rows)
+        / len(toggle_rows),
         "overall_mean_toggle_calls": _mean([r["n_toggle_calls"] for r in toggle_rows]),
         "per_model": {
             m: {
-                "toggled_all_pct": 100 * sum(r["toggled_all"] for r in [x for x in toggle_rows if x["model"] == m]) / max(1, len([x for x in toggle_rows if x["model"] == m])),
-                "mean_toggle_calls": _mean([r["n_toggle_calls"] for r in toggle_rows if r["model"] == m]),
+                "toggled_all_pct": 100
+                * sum(r["toggled_all"] for r in [x for x in toggle_rows if x["model"] == m])
+                / max(1, len([x for x in toggle_rows if x["model"] == m])),
+                "mean_toggle_calls": _mean(
+                    [r["n_toggle_calls"] for r in toggle_rows if r["model"] == m]
+                ),
             }
             for m in sorted({r["model"] for r in toggle_rows})
         },
@@ -135,8 +143,12 @@ def build_analysis(rows: list[dict], pricing: dict, exclude_broken: bool) -> dic
     for mode in MODES:
         mr = [r for r in rows if r["mode"] == mode]
         single_multi[mode] = {
-            "single_answer_pct": _pct_true([r["correct_answer"] for r in mr if r["task_id"] not in MULTI_STEP]),
-            "multi_answer_pct": _pct_true([r["correct_answer"] for r in mr if r["task_id"] in MULTI_STEP]),
+            "single_answer_pct": _pct_true(
+                [r["correct_answer"] for r in mr if r["task_id"] not in MULTI_STEP]
+            ),
+            "multi_answer_pct": _pct_true(
+                [r["correct_answer"] for r in mr if r["task_id"] in MULTI_STEP]
+            ),
         }
 
     # Outcome mix + act max-turns by model
@@ -174,6 +186,7 @@ def build_analysis(rows: list[dict], pricing: dict, exclude_broken: bool) -> dic
 
 # ── Markdown rendering ────────────────────────────────────────────────────────
 
+
 def _mode_table(title: str, bm: dict) -> str:
     lines = [
         f"### {title}",
@@ -195,8 +208,10 @@ def _mode_table(title: str, bm: dict) -> str:
 
 def render_markdown(a: dict) -> str:
     out = ["# Gating Sweep — Computed Tables", ""]
-    out.append(f"_Generated from {a['meta']['n_rows']} rows across {a['meta']['n_models']} models. "
-               f"exclude_broken_toggle={a['meta']['exclude_broken_toggle']}._\n")
+    out.append(
+        f"_Generated from {a['meta']['n_rows']} rows across {a['meta']['n_models']} models. "
+        f"exclude_broken_toggle={a['meta']['exclude_broken_toggle']}._\n"
+    )
 
     n_anth = sum(1 for m in a["per_model"].values() if m.get("is_anthropic"))
     n_total = len(a["per_model"])
@@ -210,8 +225,10 @@ def render_markdown(a: dict) -> str:
 
     # Toggle-all
     out.append("## Toggle-all frequency (toggle mode)\n")
-    out.append(f"Overall toggled-all: **{a['toggle_all']['overall_toggled_all_pct']:.1f}%**, "
-               f"mean toggle calls **{a['toggle_all']['overall_mean_toggle_calls']:.2f}**.\n")
+    out.append(
+        f"Overall toggled-all: **{a['toggle_all']['overall_toggled_all_pct']:.1f}%**, "
+        f"mean toggle calls **{a['toggle_all']['overall_mean_toggle_calls']:.2f}**.\n"
+    )
     out.append("| Model | Toggled-all % | Mean toggle calls |")
     out.append("| --- | --- | --- |")
     for m, v in a["toggle_all"]["per_model"].items():
@@ -255,8 +272,11 @@ def main() -> None:
     ap.add_argument("--results", default="results/results.jsonl")
     ap.add_argument("--pricing", default="scripts/pricing.json")
     ap.add_argument("--out", default="results")
-    ap.add_argument("--exclude-broken", action="store_true",
-                    help="drop Llama-4-Maverick toggle rows (a model/harness incompat)")
+    ap.add_argument(
+        "--exclude-broken",
+        action="store_true",
+        help="drop Llama-4-Maverick toggle rows (a model/harness incompat)",
+    )
     args = ap.parse_args()
 
     rows = load_rows(Path(args.results))
@@ -279,8 +299,10 @@ def main() -> None:
     print("\nHEADLINE (non-Anthropic):")
     for mode in MODES:
         s = h[mode]
-        print(f"  {mode:7} answer={s['answer_pct']:.1f}%  token_save={s['token_save_pct_vs_full']:.1f}%  "
-              f"$save={s['cost_save_pct_vs_full']:.1f}%  zero_tool={s['zero_tool_pct']:.1f}%")
+        print(
+            f"  {mode:7} answer={s['answer_pct']:.1f}%  token_save={s['token_save_pct_vs_full']:.1f}%  "
+            f"$save={s['cost_save_pct_vs_full']:.1f}%  zero_tool={s['zero_tool_pct']:.1f}%"
+        )
 
 
 if __name__ == "__main__":
