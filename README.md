@@ -1,5 +1,10 @@
 # mcp-gating-eval
 
+[![CI](https://github.com/pavansgill/mcp-gating-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/pavansgill/mcp-gating-eval/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 An evaluation harness for measuring how tool-exposure strategies affect LLM performance on MCP servers.
 
 **Works with any MCP server.** Point it at a binary and a test suite and it tells you:
