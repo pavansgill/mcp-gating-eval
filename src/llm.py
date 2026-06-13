@@ -36,11 +36,18 @@ def chat(
     tools: list[dict] | None = None,
     api_key: str | None = None,
     base_url: str = DEFAULT_BASE_URL,
+    max_tokens: int | None = 8192,
 ) -> dict:
     """Send a chat-completions request. Returns the raw API response dict.
 
     Works with any OpenAI-format endpoint (OpenRouter, OpenAI, Ollama, etc.).
-    Retries on 429/5xx up to MAX_RETRIES times with exponential backoff.
+    Retries on 429/5xx, transport errors, and malformed responses up to
+    MAX_RETRIES times with exponential backoff.
+
+    max_tokens must be set when using OpenRouter: without it, the request is
+    pre-authorized at the model's maximum output length, which 402s on
+    high-completion-price models once remaining key credit drops below that
+    reservation.
     """
     if not api_key:
         raise RuntimeError(
@@ -54,6 +61,8 @@ def chat(
         "messages": messages,
         "temperature": 0,
     }
+    if max_tokens:
+        payload["max_tokens"] = max_tokens
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
@@ -71,11 +80,14 @@ def chat(
                 headers=headers,
                 timeout=REQUEST_TIMEOUT,
             )
-        except httpx.TimeoutException as e:
+        except httpx.TransportError as e:
+            # Covers timeouts, SSL resets, and dropped connections alike.
             if attempt < MAX_RETRIES - 1:
                 time.sleep(2 ** attempt)
                 continue
-            raise RuntimeError(f"Request to {url} timed out after {REQUEST_TIMEOUT}s") from e
+            raise RuntimeError(
+                f"Request to {url} failed after {MAX_RETRIES} attempts: {e}"
+            ) from e
 
         if resp.status_code in (429, 500, 502, 503, 504):
             deny = resp.headers.get("x-deny-reason", "")
@@ -93,7 +105,28 @@ def chat(
                 f"HTTP {resp.status_code} from {url}: {resp.text[:500]}"
             )
 
-        return resp.json()
+        # Truncated bodies and 200s without choices happen on flaky providers;
+        # both are retryable.
+        try:
+            data = resp.json()
+        except json.JSONDecodeError as e:
+            if attempt < MAX_RETRIES - 1:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(
+                f"Malformed JSON response from {url} after {MAX_RETRIES} attempts"
+            ) from e
+
+        if not data.get("choices"):
+            if attempt < MAX_RETRIES - 1:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(
+                f"Response from {url} missing 'choices' after {MAX_RETRIES} attempts: "
+                f"{str(data)[:300]}"
+            )
+
+        return data
 
     raise RuntimeError("Exhausted retries")
 

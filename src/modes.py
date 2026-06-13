@@ -2,7 +2,7 @@
 
 Modes are MCP-agnostic. Server capabilities (which gating tools exist, what
 guide text is available) are discovered at runtime via discover_capabilities().
-See GATING.md for the toggle/act convention.
+See docs/GATING.md for the toggle/act convention.
 """
 from __future__ import annotations
 
@@ -15,6 +15,14 @@ if TYPE_CHECKING:
 _DEFAULT_SYSTEM = (
     "You are a helpful assistant. Use the provided tools to complete the task. "
     "State your final answer clearly."
+)
+
+# Appended to every mode's system prompt so answer extraction (metrics.py) can
+# parse a deterministic sentinel instead of guessing at free-form prose.
+_ANSWER_FORMAT = (
+    "When you have the final result, end your reply with a line in exactly this form:\n"
+    "ANSWER: <value>\n"
+    "where <value> is just the number or requested value, with no units or extra words."
 )
 
 
@@ -53,7 +61,7 @@ def discover_capabilities(client: "MCPClient", server_cfg: dict) -> ServerCaps:
 
 
 def _discover_guide(client: "MCPClient", server_cfg: dict) -> str | None:
-    """Find and read a guide resource using the priority order from GATING.md."""
+    """Find and read a guide resource using the priority order from docs/GATING.md."""
     # 1. Explicit config override
     if "guide_uri" in server_cfg:
         try:
@@ -139,7 +147,7 @@ class FullMode:
         system = _DEFAULT_SYSTEM
         if extra_system:
             system = f"{system}\n\n{extra_system}"
-        return system, llm_tools
+        return f"{system}\n\n{_ANSWER_FORMAT}", llm_tools
 
     def execute(
         self,
@@ -168,7 +176,7 @@ class ToggleMode:
     def setup(self, client: "MCPClient", caps: ServerCaps, extra_system: str = "") -> tuple[str, list[dict]]:
         if not caps.toggle_tool:
             raise ValueError(
-                "toggle mode requires the server to expose a 'toggle' tool (see GATING.md)"
+                "toggle mode requires the server to expose a 'toggle' tool (see docs/GATING.md)"
             )
         tools = client.list_tools()
         llm_tools = [t for t in tools if t["name"] == caps.toggle_tool]
@@ -182,6 +190,7 @@ class ToggleMode:
         )
         if extra_system:
             parts.append(extra_system)
+        parts.append(_ANSWER_FORMAT)
         return "\n\n".join(parts), llm_tools
 
     def execute(
@@ -215,7 +224,7 @@ class ActMode:
     def setup(self, client: "MCPClient", caps: ServerCaps, extra_system: str = "") -> tuple[str, list[dict]]:
         if not caps.act_tool:
             raise ValueError(
-                "act mode requires the server to expose an 'act' tool (see GATING.md)"
+                "act mode requires the server to expose an 'act' tool (see docs/GATING.md)"
             )
         tools = client.list_tools()
         llm_tools = [t for t in tools if t["name"] == caps.act_tool]
@@ -229,6 +238,7 @@ class ActMode:
         )
         if extra_system:
             parts.append(extra_system)
+        parts.append(_ANSWER_FORMAT)
         return "\n\n".join(parts), llm_tools
 
     def execute(
@@ -268,11 +278,11 @@ def get_mode(mode_name: str, caps: ServerCaps) -> FullMode | ToggleMode | ActMod
     # Validate capability requirements up-front
     if mode_name == "toggle" and not caps.toggle_tool:
         raise ValueError(
-            "toggle mode requires the server to expose a 'toggle' tool (see GATING.md)"
+            "toggle mode requires the server to expose a 'toggle' tool (see docs/GATING.md)"
         )
     if mode_name == "act" and not caps.act_tool:
         raise ValueError(
-            "act mode requires the server to expose an 'act' tool (see GATING.md)"
+            "act mode requires the server to expose an 'act' tool (see docs/GATING.md)"
         )
 
     return cls()

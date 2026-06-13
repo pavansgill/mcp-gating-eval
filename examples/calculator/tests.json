@@ -185,7 +185,7 @@
   },
   {
     "id": "distractor_modulo_vs_arith",
-    "prompt": "What is 100 divided by 7, and what is the remainder?",
+    "prompt": "Compute 100 mod 7.",
     "expected_tools": ["modular_arithmetic"],
     "expected_answer": 2,
     "tolerance": 0.001,
@@ -205,5 +205,63 @@
     "expected_tools": ["base_convert"],
     "expected_answer": "0x1c",
     "category": "baseline"
+  },
+  {
+    "id": "multi_convert_then_sqrt",
+    "prompt": "Convert 2 hours to seconds, then take the square root of the result.",
+    "expected_tools": ["unit_convert", "power_root"],
+    "expected_answer": 84.8528,
+    "tolerance": 0.001,
+    "category": "unit_convert",
+    "multi_step": true
+  },
+  {
+    "id": "multi_mean_then_cube",
+    "prompt": "Find the mean of the numbers 3, 5, 7, and 9, then raise that mean to the power of 3.",
+    "expected_tools": ["descriptive_stats", "power_root"],
+    "expected_answer": 216,
+    "tolerance": 0.001,
+    "category": "statistics",
+    "multi_step": true
+  },
+  {
+    "id": "multi_gcd_choose_hex",
+    "prompt": "Find the greatest common divisor of 36 and 48. Then compute how many ways you can choose 2 items from that many items. Finally, express that count in hexadecimal.",
+    "expected_tools": ["number_theory", "combinatorics", "base_convert"],
+    "expected_answer": "0x42",
+    "category": "number_theory",
+    "multi_step": true
+  },
+  {
+    "id": "distractor_unit_vs_base",
+    "prompt": "Convert 5 kilometres to miles.",
+    "expected_tools": ["unit_convert"],
+    "expected_answer": 3.1069,
+    "tolerance": 0.001,
+    "category": "unit_convert"
+  },
+  {
+    "id": "distractor_vector_vs_trig",
+    "prompt": "What is the angle in degrees between the vectors [1, 0] and [0, 1]?",
+    "expected_tools": ["vector_ops"],
+    "expected_answer": 90,
+    "tolerance": 0.001,
+    "category": "linear_algebra"
+  },
+  {
+    "id": "distractor_distribution_vs_stats",
+    "prompt": "For a standard normal distribution, what is the probability that a value is less than 1.96?",
+    "expected_tools": ["distribution"],
+    "expected_answer": 0.975,
+    "tolerance": 0.001,
+    "category": "probability"
+  },
+  {
+    "id": "no_tool_trivial",
+    "prompt": "What is 2 plus 2?",
+    "expected_tools": [],
+    "expected_answer": 4,
+    "tolerance": 0.001,
+    "category": "no_tool"
   }
 ]
