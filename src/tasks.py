@@ -1,4 +1,5 @@
 """Task loader — supports JSON (.json/.jsonl), markdown (.md), and YAML (.yaml/.yml)."""
+
 from __future__ import annotations
 
 import json
@@ -34,10 +35,13 @@ def load_tasks(path: str) -> list[Task]:
     elif suffix in (".yaml", ".yml"):
         return _load_yaml(text)
     else:
-        raise ValueError(f"Unsupported task file extension: {suffix} (use .json, .jsonl, .md, or .yaml)")
+        raise ValueError(
+            f"Unsupported task file extension: {suffix} (use .json, .jsonl, .md, or .yaml)"
+        )
 
 
 # ── JSON / JSONL ───────────────────────────────────────────────────────────────
+
 
 def _task_from_dict(item: dict[str, Any], index: int) -> Task:
     prompt = item.get("prompt", "")
@@ -97,6 +101,7 @@ def _load_jsonl(text: str, path: str) -> list[Task]:
 
 # ── Markdown ───────────────────────────────────────────────────────────────────
 
+
 def _parse_field(text: str, key: str) -> str | None:
     pattern = rf"\*\*{re.escape(key)}\*\*\s*:\s*(.+)"
     m = re.search(pattern, text, re.IGNORECASE)
@@ -120,8 +125,7 @@ def _load_markdown(text: str) -> list[Task]:
 
         raw_tools = _parse_field(body, "Expected Tools")
         expected_tools = (
-            [t.strip() for t in re.split(r"[,;]", raw_tools) if t.strip()]
-            if raw_tools else []
+            [t.strip() for t in re.split(r"[,;]", raw_tools) if t.strip()] if raw_tools else []
         )
 
         raw_answer = _parse_field(body, "Expected Answer")
@@ -140,19 +144,22 @@ def _load_markdown(text: str) -> list[Task]:
         raw_ms = _parse_field(body, "Multi-step")
         multi_step = raw_ms.lower() in ("true", "yes", "1") if raw_ms else False
 
-        tasks.append(Task(
-            id=task_id,
-            prompt=prompt,
-            expected_tools=expected_tools,
-            expected_answer=expected_answer,
-            tolerance=tolerance,
-            category=category,
-            multi_step=multi_step,
-        ))
+        tasks.append(
+            Task(
+                id=task_id,
+                prompt=prompt,
+                expected_tools=expected_tools,
+                expected_answer=expected_answer,
+                tolerance=tolerance,
+                category=category,
+                multi_step=multi_step,
+            )
+        )
     return tasks
 
 
 # ── YAML ───────────────────────────────────────────────────────────────────────
+
 
 def _load_yaml(text: str) -> list[Task]:
     import yaml

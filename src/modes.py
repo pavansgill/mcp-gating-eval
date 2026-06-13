@@ -4,6 +4,7 @@ Modes are MCP-agnostic. Server capabilities (which gating tools exist, what
 guide text is available) are discovered at runtime via discover_capabilities().
 See docs/GATING.md for the toggle/act convention.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -29,9 +30,10 @@ _ANSWER_FORMAT = (
 @dataclass
 class ServerCaps:
     """Discovered capabilities of an MCP server."""
-    toggle_tool: str | None = None   # name of the toggle meta-tool, if present
-    act_tool: str | None = None      # name of the act meta-tool, if present
-    guide_text: str | None = None    # catalog text from a guide resource, if found
+
+    toggle_tool: str | None = None  # name of the toggle meta-tool, if present
+    act_tool: str | None = None  # name of the act meta-tool, if present
+    guide_text: str | None = None  # catalog text from a guide resource, if found
     all_tools: list[dict] = field(default_factory=list)  # raw tools/list result
 
 
@@ -84,9 +86,11 @@ def _discover_guide(client: "MCPClient", server_cfg: dict) -> str | None:
     else:
         # 3. First resource whose uri or name contains "guide" (case-insensitive)
         target = next(
-            (r for r in resources
-             if "guide" in r.get("uri", "").lower()
-             or "guide" in r.get("name", "").lower()),
+            (
+                r
+                for r in resources
+                if "guide" in r.get("uri", "").lower() or "guide" in r.get("name", "").lower()
+            ),
             None,
         )
 
@@ -112,6 +116,7 @@ def auto_detect_modes(caps: ServerCaps) -> list[str]:
 
 # ── Instrumentation ────────────────────────────────────────────────────────────
 
+
 @dataclass
 class ModeInstrumentation:
     n_toggle_calls: int = 0
@@ -127,6 +132,7 @@ class ModeInstrumentation:
 
 # ── Mode strategies ────────────────────────────────────────────────────────────
 
+
 class FullMode:
     """Expose all domain tools. If the server has a toggle meta-tool, call
     toggle(all=True) at setup to reveal hidden tools, then filter meta-tools
@@ -134,7 +140,9 @@ class FullMode:
 
     name = "full"
 
-    def setup(self, client: "MCPClient", caps: ServerCaps, extra_system: str = "") -> tuple[str, list[dict]]:
+    def setup(
+        self, client: "MCPClient", caps: ServerCaps, extra_system: str = ""
+    ) -> tuple[str, list[dict]]:
         if caps.toggle_tool:
             client.call_tool(caps.toggle_tool, {"target": "all", "on": True})
             tools = client.list_tools()
@@ -173,7 +181,9 @@ class ToggleMode:
 
     name = "toggle"
 
-    def setup(self, client: "MCPClient", caps: ServerCaps, extra_system: str = "") -> tuple[str, list[dict]]:
+    def setup(
+        self, client: "MCPClient", caps: ServerCaps, extra_system: str = ""
+    ) -> tuple[str, list[dict]]:
         if not caps.toggle_tool:
             raise ValueError(
                 "toggle mode requires the server to expose a 'toggle' tool (see docs/GATING.md)"
@@ -221,7 +231,9 @@ class ActMode:
 
     name = "act"
 
-    def setup(self, client: "MCPClient", caps: ServerCaps, extra_system: str = "") -> tuple[str, list[dict]]:
+    def setup(
+        self, client: "MCPClient", caps: ServerCaps, extra_system: str = ""
+    ) -> tuple[str, list[dict]]:
         if not caps.act_tool:
             raise ValueError(
                 "act mode requires the server to expose an 'act' tool (see docs/GATING.md)"

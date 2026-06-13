@@ -3,6 +3,7 @@
 Usage:
   python -m src.report [--results results/results.jsonl] [--out results/]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -61,12 +62,15 @@ def generate(results_path: Path, out_dir: Path) -> None:
             scored_tool = [r for r in group if r.get("correct_tool") is not None]
             correct_a = sum(1 for r in scored_answer if r["correct_answer"])
             correct_t = sum(1 for r in scored_tool if r["correct_tool"])
-            acc_rows.append([
-                model, mode,
-                _pct(correct_a, len(scored_answer)),
-                _pct(correct_t, len(scored_tool)),
-                str(len(group)),
-            ])
+            acc_rows.append(
+                [
+                    model,
+                    mode,
+                    _pct(correct_a, len(scored_answer)),
+                    _pct(correct_t, len(scored_tool)),
+                    str(len(group)),
+                ]
+            )
 
     # ── 2. Context cost table ───────────────────────────────────────────────
     cost_rows: list[list[str]] = []
@@ -77,11 +81,14 @@ def generate(results_path: Path, out_dir: Path) -> None:
                 continue
             prompt_toks = [r["prompt_tokens"] for r in group]
             total_toks = [r["total_tokens"] for r in group]
-            cost_rows.append([
-                model, mode,
-                f"{_mean(prompt_toks):.0f}",
-                f"{_mean(total_toks):.0f}",
-            ])
+            cost_rows.append(
+                [
+                    model,
+                    mode,
+                    f"{_mean(prompt_toks):.0f}",
+                    f"{_mean(total_toks):.0f}",
+                ]
+            )
 
     # ── 3. Latency table ────────────────────────────────────────────────────
     lat_rows: list[list[str]] = []
@@ -92,11 +99,14 @@ def generate(results_path: Path, out_dir: Path) -> None:
                 continue
             turns = [r["n_llm_turns"] for r in group]
             wall = [r["wall_time_s"] for r in group]
-            lat_rows.append([
-                model, mode,
-                f"{_mean(turns):.2f}",
-                f"{_mean(wall):.2f}s",
-            ])
+            lat_rows.append(
+                [
+                    model,
+                    mode,
+                    f"{_mean(turns):.2f}",
+                    f"{_mean(wall):.2f}s",
+                ]
+            )
 
     # ── 4. Toggle behavior ──────────────────────────────────────────────────
     tog_rows: list[list[str]] = []
@@ -106,12 +116,14 @@ def generate(results_path: Path, out_dir: Path) -> None:
             continue
         toggled_all_count = sum(1 for r in toggle_runs if r.get("toggled_all"))
         n_toggle_vals = [r["n_toggle_calls"] for r in toggle_runs]
-        tog_rows.append([
-            model,
-            _pct(toggled_all_count, len(toggle_runs)),
-            f"{_mean(n_toggle_vals):.2f}",
-            str(len(toggle_runs)),
-        ])
+        tog_rows.append(
+            [
+                model,
+                _pct(toggled_all_count, len(toggle_runs)),
+                f"{_mean(n_toggle_vals):.2f}",
+                str(len(toggle_runs)),
+            ]
+        )
 
     # ── 5. Failure breakdown ────────────────────────────────────────────────
     fail_rows: list[list[str]] = []
@@ -132,34 +144,44 @@ def generate(results_path: Path, out_dir: Path) -> None:
     md_lines.append("\n")
 
     md_lines.append("## 1. Accuracy\n")
-    md_lines.append(_md_table(
-        ["Model", "Mode", "Correct Answer %", "Correct Tool %", "N Runs"],
-        acc_rows,
-    ))
+    md_lines.append(
+        _md_table(
+            ["Model", "Mode", "Correct Answer %", "Correct Tool %", "N Runs"],
+            acc_rows,
+        )
+    )
 
     md_lines.append("\n## 2. Context Cost (tokens per run)\n")
-    md_lines.append(_md_table(
-        ["Model", "Mode", "Mean Prompt Tokens", "Mean Total Tokens"],
-        cost_rows,
-    ))
+    md_lines.append(
+        _md_table(
+            ["Model", "Mode", "Mean Prompt Tokens", "Mean Total Tokens"],
+            cost_rows,
+        )
+    )
 
     md_lines.append("\n## 3. Latency Proxy\n")
-    md_lines.append(_md_table(
-        ["Model", "Mode", "Mean LLM Turns", "Mean Wall Time"],
-        lat_rows,
-    ))
+    md_lines.append(
+        _md_table(
+            ["Model", "Mode", "Mean LLM Turns", "Mean Wall Time"],
+            lat_rows,
+        )
+    )
 
     md_lines.append("\n## 4. Toggle Behavior (toggle mode only)\n")
-    md_lines.append(_md_table(
-        ["Model", "% Toggled All", "Mean Toggle Calls", "N Runs"],
-        tog_rows,
-    ))
+    md_lines.append(
+        _md_table(
+            ["Model", "% Toggled All", "Mean Toggle Calls", "N Runs"],
+            tog_rows,
+        )
+    )
 
     md_lines.append("\n## 5. Failure Breakdown\n")
-    md_lines.append(_md_table(
-        ["Mode"] + outcome_labels,
-        fail_rows,
-    ))
+    md_lines.append(
+        _md_table(
+            ["Mode"] + outcome_labels,
+            fail_rows,
+        )
+    )
 
     md_path = out_dir / "summary.md"
     md_path.write_text("\n".join(md_lines), encoding="utf-8")
@@ -178,22 +200,29 @@ def generate(results_path: Path, out_dir: Path) -> None:
             correct_a = sum(1 for r in scored_answer if r["correct_answer"])
             correct_t = sum(1 for r in scored_tool if r["correct_tool"])
             toggle_runs = [r for r in group if r["mode"] == "toggle"]
-            csv_rows.append({
-                "model": model,
-                "mode": mode,
-                "n_runs": len(group),
-                "correct_answer_pct": 100 * correct_a / len(scored_answer) if scored_answer else None,
-                "correct_tool_pct": 100 * correct_t / len(scored_tool) if scored_tool else None,
-                "mean_prompt_tokens": _mean([r["prompt_tokens"] for r in group]),
-                "mean_total_tokens": _mean([r["total_tokens"] for r in group]),
-                "mean_llm_turns": _mean([r["n_llm_turns"] for r in group]),
-                "mean_wall_time_s": _mean([r["wall_time_s"] for r in group]),
-                "toggled_all_pct": (
-                    100 * sum(1 for r in toggle_runs if r.get("toggled_all")) / len(toggle_runs)
-                    if toggle_runs else None
-                ),
-                "mean_toggle_calls": _mean([r["n_toggle_calls"] for r in toggle_runs]) if toggle_runs else None,
-            })
+            csv_rows.append(
+                {
+                    "model": model,
+                    "mode": mode,
+                    "n_runs": len(group),
+                    "correct_answer_pct": 100 * correct_a / len(scored_answer)
+                    if scored_answer
+                    else None,
+                    "correct_tool_pct": 100 * correct_t / len(scored_tool) if scored_tool else None,
+                    "mean_prompt_tokens": _mean([r["prompt_tokens"] for r in group]),
+                    "mean_total_tokens": _mean([r["total_tokens"] for r in group]),
+                    "mean_llm_turns": _mean([r["n_llm_turns"] for r in group]),
+                    "mean_wall_time_s": _mean([r["wall_time_s"] for r in group]),
+                    "toggled_all_pct": (
+                        100 * sum(1 for r in toggle_runs if r.get("toggled_all")) / len(toggle_runs)
+                        if toggle_runs
+                        else None
+                    ),
+                    "mean_toggle_calls": _mean([r["n_toggle_calls"] for r in toggle_runs])
+                    if toggle_runs
+                    else None,
+                }
+            )
 
     with open(csv_path, "w", newline="") as f:
         if csv_rows:
@@ -206,6 +235,7 @@ def generate(results_path: Path, out_dir: Path) -> None:
 def _generate_headline(rows: list[dict], all_modes: list[str]) -> list[str]:
     lines = []
     if "full" in all_modes and ("act" in all_modes or "toggle" in all_modes):
+
         def mean_tokens(mode: str) -> float:
             g = [r for r in rows if r["mode"] == mode]
             return _mean([r["total_tokens"] for r in g]) if g else 0.0
@@ -229,7 +259,9 @@ def _generate_headline(rows: list[dict], all_modes: list[str]) -> list[str]:
             by_mode_acc[r["mode"]].append(bool(r["correct_answer"]))
         for mode, vals in sorted(by_mode_acc.items()):
             pct = 100 * sum(vals) / len(vals)
-            lines.append(f"- **{mode}** mode achieved **{pct:.1f}% correct answers** across all models.")
+            lines.append(
+                f"- **{mode}** mode achieved **{pct:.1f}% correct answers** across all models."
+            )
 
     return lines if lines else ["*(Run the full evaluation to see headline numbers.)*"]
 
